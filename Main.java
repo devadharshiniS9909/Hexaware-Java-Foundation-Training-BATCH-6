@@ -1,88 +1,88 @@
-package billing_calculator;
-
-import java.util.Scanner;
-
+package loan_eligibility_engine;
+import java.util.*;
 public class Main {
 
     public static void main(String[] args) {
+        int approvalCount = 0;
+        int dailyLimit = 5;
 
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter units consumed: ");
-        int units = sc.nextInt();
+        // Ten applicants
+        int[] ages = {25, 19, 35, 45, 28, 62, 30, 40, 22, 50};
+        double[] incomes = {50000, 30000, 60000, 70000, 0, 80000, 45000, 55000, 35000, 90000};
+        int[] scores = {750, 650, 820, 500, 720, 780, 680, 900, 400, 800};
+        double[] emis = {10000, 5000, 15000, 20000, 0, 10000, 8000, 12000, 7000, 15000};
+        String[] jobs = {"Salaried", "Self", "Salaried", "Salaried", "Self",
+                         "Salaried", "Self", "Salaried", "Salaried", "Salaried"};
+        int[] existingLoans = {1, 0, 2, 3, 1, 1, 2, 0, 1, 2};
 
-        double bill = 0;
-        if (units <= 100) {
-            bill = units * 1.5;
-        }
-        else if (units <= 200) {
-            bill = 100 * 1.5 + (units - 100) * 2.5;
-        }
-        else if (units <= 400) {
-            bill = 100 * 1.5 + 100 * 2.5
-                    + (units - 200) * 4;
-        }
-        else {
-            bill = 100 * 1.5 + 100 * 2.5
-                    + 200 * 4 + (units - 400) * 6;
-        }
+        System.out.printf("%-10s %-12s %-12s %-15s %-15s%n",
+                "Applicant", "Age", "Income", "Credit Score", "Decision");
 
-        System.out.println("1. Domestic");
-        System.out.println("2. Commercial");
-        System.out.println("3. Industrial");
-
-        System.out.print("Enter category: ");
-        int category = sc.nextInt();
-
-        double fixedCharge = switch (category) {
-            case 1 -> 50;
-            case 2 -> 150;
-            case 3 -> 300;
-            default -> 0;
-        };
-        System.out.print("Late payment? (true/false): ");
-        boolean late = sc.nextBoolean();
-
-        System.out.print("Online payment? (true/false): ");
-        boolean online = sc.nextBoolean();
-
-        double surcharge = late ? bill * 0.05 : 0;
-        double rebate = online ? bill * 0.02 : 0;
-        double total = bill + fixedCharge + surcharge - rebate;
-        System.out.println("\n----- ELECTRICITY BILL -----");
-        System.out.println("Units: " + units);
-        System.out.println("Energy Charge: " + bill);
-        System.out.println("Fixed Charge: " + fixedCharge);
-        System.out.println("Surcharge: " + surcharge);
-        System.out.println("Rebate: " + rebate);
-        System.out.println("Total Bill: " + total);
-
-        for (int i = 1; i <= 12; i++) {
-            System.out.println("Month " + i + ": Rs." + total);
-        }
-        int reading;
-        do {
-            System.out.print("\nEnter meter reading (0 to stop): ");
-            reading = sc.nextInt();
-
-            if (reading != 0) {
-                System.out.println("Reading: " + reading);
+        for (int i = 0; i < 10; i++) {
+            if (approvalCount == dailyLimit) {
+                System.out.println("Daily approval limit reached!");
+                break;
+            }
+            if (ages[i] < 0 || scores[i] < 300 || scores[i] > 900
+                    || incomes[i] < 0 || emis[i] < 0) {
+                System.out.println("Applicant " + (i + 1) + " Invalid Record");
+                continue;
             }
 
-        } while (reading != 0);
+            String decision = "Rejected";
+            double ratio = 0;
 
-        int a = 5, b = 2;
-        System.out.println("Integer division: " + (a / b));
-        System.out.println("Correct division: " + ((double) a / b));
+            if (ages[i] >= 21 && ages[i] <= 60) {
+                if (incomes[i] > 0) {
+                    ratio = emis[i] / incomes[i];
+                    if (ratio <= 0.40) {
+                        if (scores[i] >= 700) {
+                            if (jobs[i].equals("Salaried")|| jobs[i].equals("Self")) {
+                                if (existingLoans[i] <= 2) {
+                                    decision = "Approved";
+                                    approvalCount++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
-        int max = Integer.MAX_VALUE;
-        System.out.println("Overflow: " + (max + 1));
-        System.out.println("Correct overflow: " + ((long)max+ 1));
+            String creditBand = "";
+            if (scores[i] >= 750 && scores[i] <= 900) {
+                creditBand = "Premium";
+            }
+            else if (scores[i] >= 700 && scores[i] < 750) {
+                creditBand = "Standard";
+            }
+            else if (scores[i] >= 650 && scores[i] < 700) {
+                creditBand = "Basic";
+            }
+            else {
+                creditBand = "Low";
+            }
 
-        double value = 125.75;
-        System.out.println("Double to int: " + (int)value);
-        System.out.println("Original double: " + value);
+            String product = switch (creditBand) {
+                case "Premium" -> "Premium Loan";
+                case "Standard" -> "Standard Loan";
+                case "Basic" -> "Basic Loan";
+                default -> "Not Eligible";
+            };
+            double interestRate = switch (creditBand) {
+            case "Premium" -> 8.5;
+            case "Standard" -> 9.5;
+            case "Basic" -> 11.0;
+            default -> 13.0;
+            };
 
-        sc.close();
+            System.out.printf("%-10d %-12d %-12.2f %-15d %-15s%n",
+                    (i + 1), ages[i], incomes[i], scores[i], decision);
+
+            System.out.println("Product: " + product
+                    + " | Interest Rate: " + interestRate + "%");
+        }
+
+        System.out.println("\nTotal Approved: " + approvalCount);
     }
 }
 
