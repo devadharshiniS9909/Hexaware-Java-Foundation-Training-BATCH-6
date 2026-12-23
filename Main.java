@@ -1,88 +1,154 @@
-package billing_calculator;
+package com.assignment;
 
-import java.util.Scanner;
+enum PolicyStatus {
+    DRAFT, ACTIVE, LAPSED, CANCELLED
+}
 
+// Parent abstract class
+abstract class Policy {
+
+    private String policyNumber;
+    PolicyStatus status;
+
+    // Constructor with validation
+    Policy(String policyNumber, PolicyStatus status) {
+        if (policyNumber == null || policyNumber.isEmpty()) {
+            throw new IllegalArgumentException("Invalid Policy Number");
+        }
+
+        this.policyNumber = policyNumber;
+        this.status = status;
+    }
+
+    // Getter
+    public String getPolicyNumber() {
+        return policyNumber;
+    }
+
+    abstract double calculatePremium();
+}
+
+// Motor Policy
+class MotorPolicy extends Policy {
+
+    MotorPolicy(String number, PolicyStatus status) {
+        super(number, status);
+    }
+
+    double calculatePremium() {
+        return 5000;
+    }
+}
+
+// Health Policy
+class HealthPolicy extends Policy {
+
+    HealthPolicy(String number, PolicyStatus status) {
+        super(number, status);
+    }
+
+    double calculatePremium() {
+        return 8000;
+    }
+}
+
+// Travel Policy
+class TravelPolicy extends Policy {
+
+    TravelPolicy(String number, PolicyStatus status) {
+        super(number, status);
+    }
+
+    double calculatePremium() {
+        return 3000;
+    }
+}
+
+// New Home Policy
+class HomePolicy extends Policy {
+
+    HomePolicy(String number, PolicyStatus status) {
+        super(number, status);
+    }
+
+    double calculatePremium() {
+        return 10000;
+    }
+}
+
+// Main class
 public class Main {
 
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter units consumed: ");
-        int units = sc.nextInt();
-
-        double bill = 0;
-        if (units <= 100) {
-            bill = units * 1.5;
-        }
-        else if (units <= 200) {
-            bill = 100 * 1.5 + (units - 100) * 2.5;
-        }
-        else if (units <= 400) {
-            bill = 100 * 1.5 + 100 * 2.5
-                    + (units - 200) * 4;
-        }
-        else {
-            bill = 100 * 1.5 + 100 * 2.5
-                    + 200 * 4 + (units - 400) * 6;
-        }
-
-        System.out.println("1. Domestic");
-        System.out.println("2. Commercial");
-        System.out.println("3. Industrial");
-
-        System.out.print("Enter category: ");
-        int category = sc.nextInt();
-
-        double fixedCharge = switch (category) {
-            case 1 -> 50;
-            case 2 -> 150;
-            case 3 -> 300;
-            default -> 0;
+        // 1. Array of 8 policies
+        Policy[] policies = {
+            new MotorPolicy("M101", PolicyStatus.ACTIVE),
+            new HealthPolicy("H101", PolicyStatus.ACTIVE),
+            new TravelPolicy("T101", PolicyStatus.DRAFT),
+            new MotorPolicy("M102", PolicyStatus.LAPSED),
+            new HealthPolicy("H102", PolicyStatus.ACTIVE),
+            new TravelPolicy("T102", PolicyStatus.CANCELLED),
+            new MotorPolicy("M103", PolicyStatus.ACTIVE),
+            new HealthPolicy("H103", PolicyStatus.ACTIVE)
         };
-        System.out.print("Late payment? (true/false): ");
-        boolean late = sc.nextBoolean();
 
-        System.out.print("Online payment? (true/false): ");
-        boolean online = sc.nextBoolean();
+        System.out.println("POLICY DETAILS");
 
-        double surcharge = late ? bill * 0.05 : 0;
-        double rebate = online ? bill * 0.02 : 0;
-        double total = bill + fixedCharge + surcharge - rebate;
-        System.out.println("\n----- ELECTRICITY BILL -----");
-        System.out.println("Units: " + units);
-        System.out.println("Energy Charge: " + bill);
-        System.out.println("Fixed Charge: " + fixedCharge);
-        System.out.println("Surcharge: " + surcharge);
-        System.out.println("Rebate: " + rebate);
-        System.out.println("Total Bill: " + total);
-
-        for (int i = 1; i <= 12; i++) {
-            System.out.println("Month " + i + ": Rs." + total);
+        // Runtime polymorphism
+        for (Policy p : policies) {
+            System.out.println(
+                p.getPolicyNumber() + " | " +
+                p.status + " | Premium: Rs." +
+                p.calculatePremium()
+            );
         }
-        int reading;
-        do {
-            System.out.print("\nEnter meter reading (0 to stop): ");
-            reading = sc.nextInt();
 
-            if (reading != 0) {
-                System.out.println("Reading: " + reading);
+        // 2. Two-dimensional array
+        int[][] monthlyCollection = {
+            {10000, 15000, 20000},
+            {12000, 18000, 22000},
+            {9000, 11000, 14000}
+        };
+
+        System.out.println("\nREGION COLLECTION");
+
+        for (int i = 0; i < monthlyCollection.length; i++) {
+            int total = 0;
+
+            for (int j = 0; j < monthlyCollection[i].length; j++) {
+                total += monthlyCollection[i][j];
             }
 
-        } while (reading != 0);
+            System.out.println("Region " + (i + 1) + ": Rs." + total);
+        }
 
-        int a = 5, b = 2;
-        System.out.println("Integer division: " + (a / b));
-        System.out.println("Correct division: " + ((double) a / b));
+        // 3. Jagged array
+        int[][] branchCollection = {
+            {10000, 15000},
+            {12000, 18000, 20000},
+            {9000, 11000, 14000, 16000}
+        };
 
-        int max = Integer.MAX_VALUE;
-        System.out.println("Overflow: " + (max + 1));
-        System.out.println("Correct overflow: " + ((long)max+ 1));
+        System.out.println("\nBRANCH COLLECTION");
 
-        double value = 125.75;
-        System.out.println("Double to int: " + (int)value);
-        System.out.println("Original double: " + value);
+        for (int i = 0; i < branchCollection.length; i++) {
+            int total = 0;
 
-        sc.close();
+            for (int j = 0; j < branchCollection[i].length; j++) {
+                total += branchCollection[i][j];
+            }
+
+            System.out.println("Region " + (i + 1) +
+                               " Total: Rs." + total);
+        }
+
+        // 4. Adding new Home Policy
+        Policy home = new HomePolicy("HM101", PolicyStatus.ACTIVE);
+
+        System.out.println("\nNEW HOME POLICY");
+        System.out.println(home.getPolicyNumber());
+        System.out.println("Premium: Rs." + home.calculatePremium());
     }
 }
 
