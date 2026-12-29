@@ -1,0 +1,10 @@
+2026-12-29T10:15:20,ERROR,PaymentService,500,Payment failed
+2026-12-29T10:16:30,INFO,UserService,200,User logged in
+2026-12-29T10:17:10,ERROR,PaymentService,800,Payment failed
+2026-12-29T10:18:25,ERROR,AuthService,300,Invalid token
+2026-12-29T11:10:15,ERROR,UserService,600,Database error
+2026-12-29T11:20:30,ERROR,PaymentService,900,Payment timeout
+2026-12-29T11:25:40,INFO,AuthService,200,Login successful
+2026-12-29T11:30:10,ERROR,AuthService,400,Invalid token
+INVALID LINE
+2026-12-29T12:10:20,ERROR,UserService,700,Database error
